@@ -169,6 +169,7 @@ export default function App() {
           const tileBase64 = canvas.toDataURL("image/jpeg", 0.95);
 
           const tileResult = await analyzeChart(tileBase64, tile.w, tile.h);
+          if (abortRef.current) return { soundings: [], summary: "" };
           
           const mappedSoundings = tileResult.soundings.map(s => ({
             ...s,
@@ -189,10 +190,7 @@ export default function App() {
         });
       }
 
-      if (abortRef.current) {
-        setAnalysisError("Analysis cancelled by user.");
-        return;
-      }
+      if (abortRef.current) return;
 
       const uniqueSoundings: Sounding[] = [];
       const strictSpatialThreshold = 0.8; // Always merge if this close (percentage)
@@ -223,11 +221,14 @@ export default function App() {
         summary: combinedSummary || "Analysis complete across all sectors."
       });
     } catch (error: any) {
+      if (abortRef.current) return;
       console.error(error);
       setAnalysisError(error.message || "An unexpected error occurred during analysis.");
     } finally {
-      setIsAnalyzing(false);
-      setAnalysisProgress(100);
+      if (!abortRef.current) {
+        setIsAnalyzing(false);
+        setAnalysisProgress(100);
+      }
     }
   };
 
@@ -264,6 +265,9 @@ export default function App() {
   const handleCancel = () => {
     abortRef.current = true;
     setIsAborted(true);
+    setIsAnalyzing(false);
+    setAnalysisProgress(0);
+    setAnalysisError("Analysis cancelled by user.");
   };
 
   const handleWheel = (e: React.WheelEvent) => {
