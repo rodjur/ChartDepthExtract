@@ -1,0 +1,5 @@
+{
+  "name": "ChartDepth Extractor",
+  "description": "Extract survey depth data from raster navigation charts using AI-powered image analysis.",
+  "requestFramePermissions": []
+}
